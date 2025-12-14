@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Lavender Birthday Pup</title>
+
+<style>
+  body {
+    margin: 0;
+    background: linear-gradient(#efe6ff, #e0d4ff);
+    font-family: 'Trebuchet MS', sans-serif;
+    text-align: center;
+    color: #5a4a78;
+  }
+
+  canvas {
+    background: #faf7ff;
+    display: block;
+    margin: auto;
+    border-radius: 16px;
+    box-shadow: 0 10px 25px rgba(90,74,120,0.2);
+  }
+
+  #message {
+    margin-top: 12px;
+    font-size: 18px;
+    min-height: 70px;
+    padding: 0 20px;
+  }
+
+  #startScreen {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(#efe6ff, #e0d4ff);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    font-size: 22px;
+    cursor: pointer;
+  }
+</style>
+</head>
+
+<body>
+
+<div id="startScreen">
+  💜🐶💜<br><br>
+  <strong>Press to begin her birthday journey</strong><br><br>
+  <span style="font-size:16px;">(tap / click / space)</span>
+</div>
+
+<canvas id="game" width="420" height="620"></canvas>
+<div id="message"></div>
+
+<audio id="bgm" loop>
+  <source src="https://t.co/N9pQAL7fuD" type="audio/mpeg">
+</audio>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const messageBox = document.getElementById("message");
+const startScreen = document.getElementById("startScreen");
+const bgm = document.getElementById("bgm");
+
+let gameStarted = false;
+
+const dog = { x: 190, y: 540, vy: 0 };
+const gravity = 0.6;
+const jumpPower = -12;
+
+const platforms = [
+  { y: 520, text: "your eyes twinkle bright like the star you already are", revealed: false },
+  { y: 440, text: "your smile blooms spring like the angel you’ve always been", revealed: false },
+  { y: 360, text: "your strength carry the echo of your soul that’s so kind and sweet", revealed: false },
+  { y: 280, text: "your love brings warmth like the sun of winter day", revealed: false },
+  { y: 180, text: "FINAL", revealed: false }
+];
+
+function drawDog() {
+  ctx.font = "32px serif";
+  ctx.fillText("🐶", dog.x, dog.y + 30);
+}
+
+function drawPlatforms() {
+  platforms.forEach((p, i) => {
+    ctx.fillStyle = "#d8c9ff";
+    ctx.fillRect(100, p.y, 220, 12);
+
+    if (i < platforms.length - 1) {
+      ctx.font = "26px serif";
+      ctx.fillText(p.revealed ? "💖" : "💜", 200, p.y - 10);
+    } else {
+      ctx.font = "40px serif";
+      ctx.fillText("🎂", 190, p.y - 20);
+    }
+  });
+}
+
+function update() {
+  if (!gameStarted) return;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  dog.vy += gravity;
+  dog.y += dog.vy;
+
+  platforms.forEach(p => {
+    if (
+      dog.y + 30 > p.y &&
+      dog.y + 30 < p.y + 12 &&
+      dog.vy > 0
+    ) {
+      dog.vy = jumpPower;
+
+      if (!p.revealed && p.text !== "FINAL") {
+        p.revealed = true;
+        messageBox.innerText = "💗 " + p.text;
+      }
+
+      if (p.text === "FINAL") {
+        messageBox.innerHTML = `
+        🎉 <strong>Happiest birthday to my soulmate.</strong><br>
+        You are always closer to my heart than you’ll ever know.<br>
+        May you succeed bigger and better than the world could ever grasp 💜
+        `;
+      }
+    }
+  });
+
+  if (dog.y > canvas.height) {
+    dog.y = 540;
+    dog.vy = 0;
+    messageBox.innerText = "";
+    platforms.forEach(p => p.revealed = false);
+  }
+
+  drawPlatforms();
+  drawDog();
+  requestAnimationFrame(update);
+}
+
+function startGame() {
+  if (!gameStarted) {
+    gameStarted = true;
+    t.co/9WXiwZbnIf.display = "none";
+    t.co/TxrSHygA9w();
+    update();
+  }
+}
+
+document.addEventListener("keydown", e => {
+  if (e.code === "Space") {
+    startGame();
+    dog.vy = jumpPower;
+  }
+});
+
+canvas.addEventListener("click", () => {
+  startGame();
+  dog.vy = jumpPower;
+});
+
+startScreen.addEventListener("click", startGame);
+</script>
+
+</body>
+</html>
+
